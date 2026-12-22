@@ -1,0 +1,695 @@
+/* Waymark Custom UI design tokens. One set, defined here, used on
+   every screen and state. Two font families only: a system sans for
+   text, a system mono for issue keys and dates. One accent, deep
+   violet, used sparingly: links, the primary button, the selected
+   state, the focus ring. Status colors are never the accent and never
+   carry meaning on their own: every verdict and severity also has a
+   word and a mark. No gradients, no stock art, no emoji. */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --ink: #172b4d;
+  --ink-muted: #44546a;
+  --ink-faint: #5e6c84;
+  --paper: #ffffff;
+  --wash: #f4f5f7;
+  --wash-strong: #eaecf0;
+  --line: #d5dae0;
+  --line-strong: #7a869a;
+
+  --accent: #5a3ec8;
+  --accent-hover: #472fa8;
+  --accent-wash: #efecfc;
+  --accent-solid: #5a3ec8;
+  --accent-solid-hover: #472fa8;
+  --focus: #5a3ec8;
+
+  --success: #006644;
+  --success-wash: #e3fcef;
+  --warning: #974f0c;
+  --warning-wash: #fffae6;
+  --danger: #bf2600;
+  --danger-wash: #ffebe6;
+  --info: #0747a6;
+  --info-wash: #deebff;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --radius-card: 10px;
+  --radius-control: 6px;
+
+  --t-display: 28px;
+  --t-h1: 22px;
+  --t-h2: 17px;
+  --t-body: 15px;
+  --t-small: 13px;
+  --t-caption: 12px;
+
+  --shadow-card: 0 1px 2px rgba(23, 43, 77, 0.08), 0 2px 8px rgba(23, 43, 77, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+
+body {
+  margin: 0;
+  /* Second container mechanism after the .wm rule below. The literal
+     .wm width is proven correct in a real browser, standalone and
+     inside an iframe, yet the live Forge iframe still renders full
+     width, so the .wm rule alone is not taking effect there. Capping
+     the body as well gives the constraint a second chance, and the
+     html background above keeps the themed paper color in the
+     margins outside a narrowed body. An inline !important fallback
+     in index.jsx is the third mechanism. */
+  max-width: 1150px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.55;
+}
+
+/* Centered container, literal values only, with !important on the
+   width itself. A var() indirection was tried first and failed
+   live; the literal width below is proven correct in a real browser
+   at a 1398px viewport, standalone and inside a 1338px iframe,
+   where it measures exactly 1150px with real margins. The
+   !important here and the imperative !important in index.jsx are
+   the answer to a wrapper rule overriding max-width or margin: a
+   stylesheet !important beats a plain wrapper rule, and an inline
+   !important beats everything. box-sizing is explicit, not left to
+   the * rule: that rule has zero specificity, so any wrapper rule
+   that resets it to content-box would widen the padded container
+   by the padding, 48px. */
+.wm {
+  width: 1150px !important;
+  max-width: 100% !important;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  padding: var(--s4) var(--s5) var(--s7);
+}
+#root { box-sizing: border-box; }
+
+.wm a { color: var(--accent); text-decoration: none; }
+.wm a:hover { text-decoration: underline; }
+.wm a:focus-visible,
+.wm button:focus-visible,
+.wm select:focus-visible,
+.wm input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+.wm h1, .wm h2, .wm h3, .wm p { margin: 0; }
+
+/* Header: one row, eyebrow left and theme right, then the headline
+   and one tagline on the full page only. The project page drops the
+   headline and tagline entirely: Jira already supplies the Waymark
+   title there, and the page leads with the verdict instead. Tight
+   margins, so the first Drift Trace card starts above the fold. */
+.wm-head { margin-bottom: var(--s4); }
+.wm-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s1);
+}
+.wm-eyebrow {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0;
+}
+.wm-title {
+  font-size: var(--t-display);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--s1);
+}
+.wm-tagline {
+  font-size: var(--t-h2);
+  line-height: 1.45;
+  color: var(--ink-muted);
+  max-width: 72ch;
+  margin-bottom: 0;
+}
+
+/* Toolbar: picker, run button, sample link. The picker never
+   disappears, on any surface, in any state. */
+.wm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  margin-bottom: var(--s4);
+}
+.wm-toolbar select {
+  min-width: 260px;
+  flex: 1 1 260px;
+}
+.wm-hint { color: var(--ink-faint); font-size: var(--t-small); margin: 0 0 var(--s3); }
+/* Report export confirmation: a visible line after Download report
+   or Copy report, naming the file or the clipboard, so a click never
+   ends in silence. */
+.wm-report-note {
+  color: var(--success);
+  font-size: var(--t-small);
+  font-weight: 600;
+  margin: 0 0 var(--s5);
+}
+.wm-loading { display: flex; align-items: center; gap: var(--s2); color: var(--ink-muted); }
+
+/* Buttons: one primary, one default, one subtle. Disabled states are
+   real: dimmed, no pointer, same shape. */
+.wm-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1;
+  padding: 11px 18px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wm-btn:hover { background: var(--wash); }
+.wm-btn:disabled { opacity: 0.55; cursor: default; }
+.wm-btn-primary {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: #ffffff;
+}
+.wm-btn-primary:hover { background: var(--accent-solid-hover); border-color: var(--accent-solid-hover); }
+.wm-btn-subtle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  padding-left: var(--s2);
+  padding-right: var(--s2);
+}
+.wm-btn-subtle:hover { background: var(--accent-wash); }
+
+.wm-select, .wm-input {
+  appearance: none;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  height: 40px;
+  padding: 0 var(--s3);
+}
+.wm-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2344546a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+/* Hero strip: one row with the verdict word, the score, and the
+   coverage counts together. The verdict bar and the Project health
+   KPI card used to repeat the same number; now the hero carries it
+   once, with what the audit actually read beside it, so the first
+   screen proves the audit ran. The raw/open line appears only while
+   something is snoozed. The mark follows the word, never color
+   alone. */
+.wm-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding: var(--s4) var(--s5);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink-faint);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--s4);
+}
+.wm-hero--success { border-left-color: var(--success); }
+.wm-hero--warning { border-left-color: var(--warning); }
+.wm-hero--danger { border-left-color: var(--danger); }
+.wm-hero-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+.wm-hero--success .wm-hero-mark { background: var(--success-wash); color: var(--success); }
+.wm-hero--warning .wm-hero-mark { background: var(--warning-wash); color: var(--warning); }
+.wm-hero--danger .wm-hero-mark { background: var(--danger-wash); color: var(--danger); }
+.wm-hero-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  min-width: 0;
+}
+.wm-hero-word {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wm-hero--success .wm-hero-word { color: var(--success); }
+.wm-hero--warning .wm-hero-word { color: var(--warning); }
+.wm-hero--danger .wm-hero-word { color: var(--danger); }
+.wm-hero-score {
+  font-size: var(--t-h2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wm-hero-score span { color: var(--ink-muted); font-weight: 400; font-size: var(--t-body); }
+.wm-hero-raw {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--warning);
+  white-space: nowrap;
+}
+.wm-hero-coverage {
+  margin-left: auto;
+  text-align: right;
+  color: var(--ink-muted);
+  max-width: 560px;
+}
+.wm-note { color: var(--ink-faint); font-size: var(--t-small); margin-bottom: var(--s4); }
+
+/* KPI grid: three equal cards, equal height by grid stretch. The
+   Project health card is gone: the hero strip already carries the
+   score, so the row is High risks, Decision and goal drift, and
+   Reviewed. */
+.wm-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.wm-kpi {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.wm-kpi-label {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.wm-kpi-value { font-size: 32px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.wm-kpi-sub { font-size: var(--t-small); color: var(--ink-muted); }
+
+/* Pills: the word is the indicator, the color only repeats it. */
+.wm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-caption);
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.wm-pill--success { background: var(--success-wash); color: var(--success); }
+.wm-pill--warning { background: var(--warning-wash); color: var(--warning); }
+.wm-pill--danger { background: var(--danger-wash); color: var(--danger); }
+.wm-pill--info { background: var(--info-wash); color: var(--info); }
+.wm-pill--neutral { background: var(--wash-strong); color: var(--ink-muted); }
+
+/* All-clear state: a real success state, not an empty table. */
+.wm-clear {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s5);
+  background: var(--success-wash);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-card);
+  margin-bottom: var(--s5);
+}
+.wm-clear-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  flex: none;
+}
+.wm-clear h2 { font-size: var(--t-h2); color: var(--success); margin-bottom: var(--s1); }
+.wm-clear p { color: var(--ink); }
+/* Partial check all-clear: no findings, but the audit did not verify
+   the work against decisions and goals, so the box is amber, not
+   green, and the title says so. */
+.wm-clear--partial { background: var(--warning-wash); border-color: var(--warning); }
+.wm-clear--partial h2 { color: var(--warning); }
+.wm-clear--partial .wm-clear-mark { background: var(--warning); }
+
+/* Filter bar. */
+.wm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+.wm-filters select { min-width: 180px; }
+.wm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-body);
+  cursor: pointer;
+  margin-left: auto;
+}
+.wm-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.wm-search { min-width: 200px; flex: 1 1 200px; }
+
+/* Theme switch: a label and a select in the header row, opposite
+   the eyebrow, so it never wraps the toolbar onto a second row. */
+.wm-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink-muted);
+  flex: none;
+}
+.wm-theme select { min-width: 0; flex: none; }
+.wm-hidden-note { color: var(--ink-muted); font-size: var(--t-small); margin-bottom: var(--s4); }
+
+/* Snoozed findings: their own section below the open list, hidden
+   behind a toggle so they never clutter the briefing, with an
+   Unsnooze on every card and an Unsnooze all in the header. */
+.wm-snoozed {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--wash);
+  padding: var(--s5);
+  margin-bottom: var(--s6);
+}
+.wm-snoozed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s2);
+}
+.wm-snoozed-head h2 { font-size: var(--t-h2); margin-right: auto; }
+.wm-snoozed-note { color: var(--ink-muted); font-size: var(--t-small); margin-bottom: var(--s4); }
+.wm-snoozed .wm-findings { margin-bottom: 0; }
+
+/* Audit history: the last five runs, most recent first, with the
+   trend against the previous run. One line per run, no chart. */
+.wm-history {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  padding: var(--s5);
+  margin-bottom: var(--s6);
+}
+.wm-history h2 { font-size: var(--t-h2); margin-bottom: var(--s1); }
+.wm-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s1);
+}
+.wm-history-head h2 { margin-bottom: 0; margin-right: auto; }
+.wm-history-trend { color: var(--ink-muted); font-size: var(--t-small); margin-bottom: var(--s3); }
+.wm-history ul { margin: 0; padding: 0; list-style: none; }
+.wm-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.wm-history li:first-child { border-top: none; }
+
+/* Findings list. */
+.wm-findings { display: flex; flex-direction: column; gap: var(--s4); margin-bottom: var(--s6); }
+.wm-empty {
+  text-align: center;
+  padding: var(--s7) var(--s5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+}
+.wm-empty h2 { font-size: var(--t-h2); margin-bottom: var(--s2); }
+.wm-empty p { color: var(--ink-muted); margin-bottom: var(--s4); }
+
+/* Drift Trace card: the signature moment. Issue, drift, and the
+   decision or goal it drifted from, side by side, with the exact
+   dates that prove the drift. Verified cards go quiet: a wash
+   background and a Verified mark, never hidden unless the toggle
+   says so. */
+.wm-trace {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--s5);
+}
+.wm-trace--verified { background: var(--wash); }
+.wm-trace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s1);
+}
+.wm-trace-kind { font-weight: 700; }
+.wm-trace-key {
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+.wm-trace-title { font-size: var(--t-h2); margin-bottom: var(--s4); }
+.wm-trace-chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: stretch;
+  margin-bottom: var(--s4);
+}
+.wm-artifact {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: var(--s3) var(--s4);
+  min-width: 0;
+}
+.wm-artifact-label {
+  font-size: var(--t-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: var(--s1);
+}
+.wm-artifact-title { font-weight: 700; overflow-wrap: anywhere; }
+.wm-artifact-title a { overflow-wrap: anywhere; }
+.wm-artifact-detail { font-size: var(--t-small); color: var(--ink-muted); margin-top: var(--s1); }
+.wm-artifact-detail code, .wm-trace-key { font-family: var(--font-mono); }
+.wm-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--ink-faint);
+  font-size: 20px;
+  line-height: 1;
+}
+.wm-trace-evidence { margin-bottom: var(--s2); }
+.wm-trace-next { color: var(--ink-muted); margin-bottom: var(--s4); }
+.wm-trace-next strong { color: var(--ink); font-weight: 600; }
+.wm-trace-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.wm-verified-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--success);
+}
+
+/* Ask Rovo: example questions only, never a fake chat. */
+.wm-rovo {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--s5);
+  margin-bottom: var(--s6);
+}
+.wm-rovo h2 { font-size: var(--t-h2); margin-bottom: var(--s2); }
+.wm-rovo ul { margin: 0 0 var(--s3); padding-left: 20px; color: var(--ink); }
+.wm-rovo li { margin-bottom: var(--s1); }
+.wm-rovo p { color: var(--ink-muted); }
+
+.wm-footer {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+  color: var(--ink-faint);
+  font-size: var(--t-small);
+}
+
+/* Banners: warning and error states, with a word in the title, never
+   color alone. */
+.wm-banner {
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-card);
+  background: var(--warning-wash);
+  padding: var(--s4) var(--s5);
+  margin-bottom: var(--s5);
+}
+.wm-banner--error { border-left-color: var(--danger); background: var(--danger-wash); }
+.wm-banner h2 { font-size: var(--t-body); margin-bottom: var(--s1); }
+.wm-banner p { color: var(--ink); }
+
+.wm-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: wm-spin 0.8s linear infinite;
+  flex: none;
+}
+.wm-spinner--large { width: 28px; height: 28px; }
+@keyframes wm-spin { to { transform: rotate(360deg); } }
+
+/* Narrow surfaces, chiefly the Jira project page at about 880px:
+   the KPI grid keeps three columns until 720px, the drift trace
+   stacks, and the toolbar controls go full width, so nothing needs
+   horizontal scrolling. The full page iframe is wider than 1000px,
+   so it keeps three KPI columns and the side-by-side trace. */
+@media (max-width: 1000px) {
+  .wm-trace-chain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .wm-arrow {
+    transform: rotate(90deg);
+    justify-content: center;
+    padding: var(--s1) 0;
+  }
+  .wm-toolbar select { min-width: 0; flex-basis: 100%; }
+  .wm-toggle { margin-left: 0; }
+}
+
+/* Deliberate mobile view, not an afterthought. */
+@media (max-width: 720px) {
+  .wm { padding: var(--s4) var(--s4) var(--s7); }
+  .wm-title { font-size: var(--t-h1); }
+  .wm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wm-trace-chain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .wm-arrow {
+    transform: rotate(90deg);
+    justify-content: center;
+    padding: var(--s1) 0;
+  }
+  .wm-toggle { margin-left: 0; }
+  .wm-toolbar select { min-width: 0; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .wm-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Reduced motion: no spinner animation, no transitions anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  .wm-spinner { animation: none; border-top-color: var(--line-strong); }
+  *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; }
+}
+
+/* Dark mode: Jira's theme, read from the Forge bridge view context
+   and set as data-theme on the document element. Same tokens, dark
+   values. Text stays 4.5:1 or better in both themes: ink, muted,
+   faint, accent, success, warning, danger, and info were each
+   checked against the dark paper and wash. The primary button keeps
+   its own darker accent token, so white text still passes on it
+   while links use the lighter accent. Native controls follow the
+   theme through color-scheme, and the select arrow is recolored
+   for the dark background. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e6e8ea;
+  --ink-muted: #b6bec9;
+  --ink-faint: #9aa5b1;
+  --paper: #1d2125;
+  --wash: #262b33;
+  --wash-strong: #2f353f;
+  --line: #3a414c;
+  --line-strong: #6b7686;
+  --accent: #a394ff;
+  --accent-hover: #b3a6ff;
+  --accent-wash: #2b2547;
+  --accent-solid: #6a4fd0;
+  --accent-solid-hover: #7d63e0;
+  --focus: #a394ff;
+  --success: #6fd598;
+  --success-wash: #0f2e1e;
+  --warning: #f5b83d;
+  --warning-wash: #3a2b08;
+  --danger: #ff8a7a;
+  --danger-wash: #3d1712;
+  --info: #8ab8ff;
+  --info-wash: #12294d;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+:root[data-theme="dark"] .wm-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b6bec9' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}

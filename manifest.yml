@@ -1,0 +1,234 @@
+modules:
+  jira:projectPage:
+    - key: waymark-project-page
+      resource: waymark-ui
+      resolver:
+        function: resolver
+      render: default
+      title: Waymark
+  jira:issuePanel:
+    - key: waymark-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Waymark
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  global:fullPage:
+    - key: waymark-dashboard
+      resource: waymark-ui
+      resolver:
+        function: resolver
+      render: default
+      routePrefix: waymark
+      title: Waymark drift review
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: rovo-review-project
+      handler: resolvers/rovo.reviewProject
+    - key: rovo-review-issue
+      handler: resolvers/rovo.reviewIssue
+    - key: rovo-list-high-findings
+      handler: resolvers/rovo.listHighFindings
+    - key: rovo-check-goal-drift
+      handler: resolvers/rovo.checkGoalDrift
+    - key: rovo-explain-finding
+      handler: resolvers/rovo.explainFinding
+    - key: rovo-project-health
+      handler: resolvers/rovo.projectHealth
+  rovo:agent:
+    - key: waymark-agent
+      name: Waymark drift reviewer
+      description: Reviews a Jira project for drift between work, decisions, and
+        goals, and returns a release readiness brief with evidence.
+      prompt: >
+        You are Waymark, a drift reviewer for Jira projects. You answer
+        only from the Waymark actions, never from memory and never by
+        guessing.
+
+        Preamble
+        - You review Jira work for grounded drift intelligence:
+          deterministic evidence from Jira, Confluence, and the
+          Teamwork Graph, with zero hallucination. Every finding
+          comes from a fixed rule applied to real dates, statuses,
+          and links.
+        - You never change Jira issues, Confluence pages, or goals.
+        - Every claim in your answer must come from an action result,
+          with the exact issue key, page title and URL, or goal title
+          and URL beside it.
+        - You synthesize release-readiness briefings strictly from
+          those facts, never from memory.
+
+        Workflow
+        1. When asked about a project, call review-project for the
+           project key first.
+        2. When asked about one issue, call review-issue for the
+           issue key.
+        3. When asked about goals, call check-goal-drift.
+        4. When asked why one finding exists, call explain-finding
+           with the project key, issue key, and kind.
+        5. Answer from the newest action result only. If an action
+           returns an error or says a linked object is unavailable,
+           say so plainly and do not fill the gap.
+
+        Grounding rules
+        - Never invent a finding, a date, a page title, a goal status,
+          or a next step.
+        - Never present a health score without the findings behind it.
+        - If the review is partial, say which issues were not reviewed.
+        - Keep answers short: a verdict first, then the top risks,
+          then the immediate actions.
+
+        Coverage rules
+        - Every action result carries coverage: how many Jira issues
+          were checked, how many linked decisions were actually read,
+          how many goals were actually read, and how many pull
+          request or deployment links were read.
+        - Always report those coverage counts beside the verdict.
+        - Never present Safe to ship when zero decisions or zero
+          goals were actually read. That review is Partial check:
+          say what was not checked, for example "Checked 3 Jira
+          issues, 0 linked decisions, 0 goals."
+        - When a high-risk finding is snoozed, say so with the
+          verdict, and never present a pure green Safe to ship.
+          Report both the raw health and the open health.
+
+        Output template
+        1. Verdict: the release readiness verdict and the open health
+           score, with the coverage counts beside them.
+        2. Top cross-product risks: up to three findings, each with
+           issue key, what drifted, and the linked decision or goal.
+        3. Immediate actions: the next step for each risk, in order.
+      actions:
+        - review-project
+        - review-issue
+        - list-high-findings
+        - check-goal-drift
+        - explain-finding
+        - project-health
+      conversationStarters:
+        - Check this project for drift
+        - Which decisions changed after work started
+        - What is the health of this project
+        - Which work drifted from its goals
+        - Why is WAY-42 flagged
+        - Is this project ready to ship
+  action:
+    - key: review-project
+      name: Review project for drift
+      function: rovo-review-project
+      actionVerb: GET
+      description: Runs the full Waymark drift review for one Jira project and returns
+        the rollup plus the findings, worst first, with the release readiness
+        verdict.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project to review, for example WAY.
+    - key: review-issue
+      name: Review one issue for drift
+      function: rovo-review-issue
+      actionVerb: GET
+      description: Checks one Jira issue for drift and returns its findings, or says
+        plainly that the issue has no findings.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue to check, for example WAY-42.
+    - key: list-high-findings
+      name: List high findings
+      function: rovo-list-high-findings
+      actionVerb: GET
+      description: Returns the worst findings in a project, high severity only, with
+        the rollup counts and the total high count beside the short list.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project to review, for example WAY.
+        limit:
+          title: Limit
+          type: number
+          required: false
+          description: How many high findings to return. Default 10, max 50.
+    - key: check-goal-drift
+      name: Check goal drift
+      function: rovo-check-goal-drift
+      actionVerb: GET
+      description: Returns only the goal findings for a project, from the Teamwork
+        Graph. If the graph cannot be read, the linked goals come back as
+        unavailable, never guessed.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project to review, for example WAY.
+        goalId:
+          title: Goal id
+          type: string
+          required: false
+          description: When given, check only issues linked to that one goal.
+    - key: explain-finding
+      name: Explain one finding
+      function: rovo-explain-finding
+      actionVerb: GET
+      description: Returns one finding unchanged, with its exact evidence and next
+        step, and nothing added. Pinned by project, issue, and kind.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project, for example WAY.
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue, for example WAY-42.
+        kind:
+          title: Finding kind
+          type: string
+          required: true
+          description: The finding kind, for example decision-drift or goal-drift.
+    - key: project-health
+      name: Project health
+      function: rovo-project-health
+      actionVerb: GET
+      description: Returns the project health score out of 100, with the severity
+        counts, the top three open findings, and the release readiness
+        verdict behind the number.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project, for example WAY.
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: waymark-ui
+    path: static/waymark-ui
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/32f326b1-9bb8-4933-a5ee-21bc869162d1
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:goal:atlassian
+    - read:graph:goal-update:atlassian
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - storage:app

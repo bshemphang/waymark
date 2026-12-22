@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/kvs": "^2.1.3",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^1.8.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "description": "Waymark: a Forge app that finds drift between Jira work, Confluence decisions, and Teamwork Graph goals.",
+  "devDependencies": {
+    "esbuild": "^0.25.5"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "waymark",
+  "private": true,
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "lint": "node --check src/core/drift.js && node --check src/core/graph.js && node --check src/resolvers/actions.js && node --check src/resolvers/audit-history.js && node --check src/resolvers/index.js && node --check src/resolvers/last-project.js && node --check src/resolvers/live.js && node --check src/resolvers/review-state.js && node --check src/resolvers/rovo.js && node --check src/resolvers/source.js && node --check src/resolvers/theme-preference.js && node --check src/fixtures/sample-project.js && node --check src/fixtures/sample-clean-project.js && node --check src/custom-ui/format.js && node --check scripts/build-ui.mjs",
+    "test": "node --test src/core/drift.test.mjs src/core/rovo-actions.test.mjs src/core/live.test.mjs src/resolvers/review-state.test.mjs src/resolvers/last-project.test.mjs src/resolvers/audit-history.test.mjs src/resolvers/theme-preference.test.mjs src/custom-ui/format.test.mjs"
+  },
+  "version": "0.11.0"
+}
